@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'departments')}">
+<head><title>Departments · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1>Department Management</h1><p>Organise teams and assign department heads.</p></div>
+    <a th:href="@{/hr/departments/new}" class="btn btn-primary-x"><i class="bi bi-plus-lg me-1"></i>Add department</a>
+  </div>
+  <div class="card-x">
+    <form class="filters" method="get" th:action="@{/hr/departments}">
+      <div><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" th:value="${q}" placeholder="Name or description"></div>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+      <a th:href="@{/hr/departments}" class="btn btn-outline-x">Reset</a>
+    </form>
+    <div class="table-responsive-x" th:if="${!departments.isEmpty()}">
+      <table class="table-x">
+        <thead><tr><th>Department</th><th>Head</th><th>Active employees</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${departments}">
+            <td><a class="fw-semibold" th:href="@{/hr/departments/{id}(id=${d.id})}" th:text="${d.name}">Name</a><small class="d-block text-muted" th:text="${d.description}">desc</small></td>
+            <td th:text="${d.head != null ? d.head.fullName : '—'}">Head</td>
+            <td th:text="${counts[d.id]}">0</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-x" th:href="@{/hr/departments/{id}(id=${d.id})}" title="View employees"><i class="bi bi-people"></i></a>
+              <a class="btn btn-sm btn-soft" th:href="@{/hr/departments/{id}/edit(id=${d.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" th:action="@{/hr/departments/{id}/delete(id=${d.id})}" method="post" th:attr="data-confirm='Delete the department ' + ${d.name} + '? This is only possible when it has no employees.'" data-confirm-label="Delete">
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button></form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <th:block th:if="${departments.isEmpty()}"><div th:replace="~{fragments/components :: empty('bi-diagram-3', 'No departments found')}"></div></th:block>
+  </div>
+</main>
+</body>
+</html>

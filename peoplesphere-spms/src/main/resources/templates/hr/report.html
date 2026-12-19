@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'reports')}">
+<head><title>Report · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1 th:text="${type.title}">Report</h1><p th:text="${table != null ? table.summary : ''}">summary</p></div>
+    <div class="d-flex gap-2 no-print">
+      <a th:href="@{/hr/reports}" class="btn btn-outline-x"><i class="bi bi-arrow-left me-1"></i>All reports</a>
+      <button type="button" class="btn btn-outline-x" data-print><i class="bi bi-printer me-1"></i>Print</button>
+      <a th:href="${path + '/csv?x=1' + qs}" class="btn btn-primary-x"><i class="bi bi-filetype-csv me-1"></i>Export CSV</a>
+    </div>
+  </div>
+  <div class="card-x">
+    <form class="filters" method="get" th:action="@{/hr/reports/{s}(s=${slug})}">
+      <div th:if="${slug == 'employees' or slug == 'departments' or slug == 'attendance-daily' or slug == 'attendance-monthly' or slug == 'leave-summary' or slug == 'leave-pending' or slug == 'payroll'}">
+        <label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" th:value="${filter.q}" placeholder="Name, ID or email"></div>
+      <div th:if="${slug != 'departments'}"><label class="form-label" for="departmentId">Department</label>
+        <select class="form-select" id="departmentId" name="departmentId"><option value="">All</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == filter.departmentId}"></option></select></div>
+      <div th:if="${slug == 'employees'}"><label class="form-label" for="status">Status</label>
+        <select class="form-select" id="status" name="status"><option value="">Any</option><option value="ACTIVE" th:selected="${filter.status == 'ACTIVE'}">Active</option><option value="INACTIVE" th:selected="${filter.status == 'INACTIVE'}">Inactive</option></select></div>
+      <div th:if="${slug == 'attendance-daily'}"><label class="form-label" for="date">Date</label><input type="date" class="form-control" id="date" name="date" th:value="${filter.date}"></div>
+      <div th:if="${slug == 'attendance-monthly' or slug == 'payroll'}"><label class="form-label" for="month">Month</label><input type="month" class="form-control" id="month" name="month" th:value="${filter.month}"></div>
+      <div th:if="${slug == 'leave-summary'}"><label class="form-label" for="from">From</label><input type="date" class="form-control" id="from" name="from" th:value="${filter.from}"></div>
+      <div th:if="${slug == 'leave-summary'}"><label class="form-label" for="to">To</label><input type="date" class="form-control" id="to" name="to" th:value="${filter.to}"></div>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-funnel me-1"></i>Apply</button>
+      <a th:href="@{/hr/reports/{s}(s=${slug})}" class="btn btn-outline-x">Reset</a>
+    </form>
+    <th:block th:if="${table != null}">
+      <div class="table-responsive-x" th:if="${!rows.isEmpty()}">
+        <table class="table-x">
+          <thead><tr><th th:each="h : ${table.headers}" th:text="${h}">H</th></tr></thead>
+          <tbody><tr th:each="r : ${rows}"><td th:each="c : ${r}" th:text="${c}">cell</td></tr></tbody>
+        </table>
+      </div>
+      <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/components :: empty('bi-inbox', 'No rows for these filters')}"></div></th:block>
+      <nav class="d-flex justify-content-between align-items-center p-3 border-top no-print" th:if="${totalPages > 1}">
+        <small class="text-muted" th:text="'Page ' + ${pageNo + 1} + ' of ' + ${totalPages} + ' · ' + ${table.total} + ' rows (CSV export includes all rows)'">p</small>
+        <div class="btn-group btn-group-sm">
+          <a class="btn btn-outline-x" th:classappend="${pageNo == 0} ? 'disabled'" th:href="${path + '?page=' + (pageNo - 1) + qs}">Previous</a>
+          <a class="btn btn-outline-x" th:classappend="${pageNo + 1 >= totalPages} ? 'disabled'" th:href="${path + '?page=' + (pageNo + 1) + qs}">Next</a>
+        </div>
+      </nav>
+    </th:block>
+  </div>
+</main>
+</body>
+</html>

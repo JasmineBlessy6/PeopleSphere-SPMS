@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'employees')}">
+<head><title>Employee profile · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1 th:text="${emp.fullName}">Name</h1><p th:text="${emp.employeeCode + ' · ' + emp.designation}">ID</p></div>
+    <div class="d-flex flex-wrap gap-2 no-print">
+      <a th:href="@{/hr/employees}" class="btn btn-outline-x"><i class="bi bi-arrow-left me-1"></i>All employees</a>
+      <a th:href="@{/hr/employees/{id}/edit(id=${emp.id})}" class="btn btn-primary-x"><i class="bi bi-pencil me-1"></i>Edit</a>
+      <form th:if="${emp.active and !isSelf}" th:action="@{/hr/employees/{id}/deactivate(id=${emp.id})}" method="post" data-confirm="Deactivate this employee? They can no longer sign in. All historical records are preserved." data-confirm-label="Deactivate">
+        <button class="btn btn-outline-danger" type="submit"><i class="bi bi-person-dash me-1"></i>Deactivate</button></form>
+      <form th:if="${!emp.active}" th:action="@{/hr/employees/{id}/reactivate(id=${emp.id})}" method="post" data-confirm="Reactivate this employee and restore sign-in?" data-confirm-label="Reactivate">
+        <button class="btn btn-soft" type="submit"><i class="bi bi-person-check me-1"></i>Reactivate</button></form>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card-x"><div class="card-head"><h2>Profile</h2><span th:replace="~{fragments/components :: status(${emp.status})}"></span></div>
+        <div class="card-body-x"><dl class="kv">
+          <dt>Email</dt><dd th:text="${emp.email}">e</dd>
+          <dt>Phone</dt><dd th:text="${emp.phone}">p</dd>
+          <dt>Address</dt><dd th:text="${emp.address ?: '—'}">a</dd>
+          <dt>Date of birth</dt><dd th:text="${@fmt.date(emp.dateOfBirth)}">d</dd>
+          <dt>Department</dt><dd th:text="${emp.department != null ? emp.department.name : '—'}">d</dd>
+          <dt>Date of joining</dt><dd th:text="${@fmt.date(emp.dateOfJoining)}">d</dd>
+          <dt>Basic salary</dt><dd th:text="${@fmt.money(emp.basicSalary)}">s</dd>
+          <dt>System role</dt><dd><th:block th:if="${emp.user != null}"><span th:replace="~{fragments/components :: status(${emp.user.role})}"></span></th:block></dd>
+        </dl></div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-x mb-3"><div class="card-head"><h2>Leave balance (this year)</h2></div>
+        <div th:each="b : ${balances}" class="balance border-bottom">
+          <div class="d-flex justify-content-between"><span class="fw-semibold" th:text="${b.leaveType.label}">Casual</span><span th:text="${b.availableDays} + ' of ' + ${b.totalDays} + ' available'">x</span></div>
+          <div class="bar"><span th:style="'width:' + ${b.totalDays == 0 ? 0 : (b.availableDays * 100 / b.totalDays)} + '%'"></span></div>
+        </div></div>
+      <div class="card-x" th:if="${emp.active}"><div class="card-head"><h2>Reset password</h2></div>
+        <form class="card-body-x" th:action="@{/hr/employees/{id}/reset-password(id=${emp.id})}" method="post" data-confirm="Set a new temporary password for this account?" data-confirm-label="Reset password">
+          <label class="form-label" for="newPassword">Temporary password</label>
+          <input type="password" class="form-control mb-2" id="newPassword" name="newPassword" autocomplete="new-password" required minlength="8">
+          <div class="form-text mb-2">Min 8 characters with a letter and a digit. Share it securely.</div>
+          <button class="btn btn-soft" type="submit"><i class="bi bi-key me-1"></i>Reset password</button>
+        </form></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'leave-mgmt')}">
+<head><title>Leave management · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>Leave Management</h1><p>Review requests. You cannot approve or reject your own leave; another HR administrator must.</p></div></div>
+  <div class="card-x">
+    <form class="filters" method="get" th:action="@{/hr/leaves}">
+      <div><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" th:value="${q}" placeholder="Name or ID"></div>
+      <div><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">Any</option>
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <div><label class="form-label" for="type">Type</label><select class="form-select" id="type" name="type"><option value="">Any</option>
+        <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}" th:selected="${t == type}"></option></select></div>
+      <div><label class="form-label" for="departmentId">Department</label><select class="form-select" id="departmentId" name="departmentId"><option value="">All</option>
+        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == departmentId}"></option></select></div>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-search me-1"></i>Filter</button>
+      <a th:href="@{/hr/leaves}" class="btn btn-outline-x">Reset</a>
+    </form>
+    <div class="table-responsive-x" th:if="${page.hasContent()}">
+      <table class="table-x">
+        <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Reviewed</th><th class="text-end">Action</th></tr></thead>
+        <tbody><tr th:each="l : ${page.content}">
+          <td><div class="person"><div class="avatar" th:text="${l.employee.initials}">AB</div><div><span class="fw-semibold" th:text="${l.employee.fullName}">Name</span><small th:text="${l.employee.employeeCode}">ID</small></div></div></td>
+          <td th:text="${l.leaveType.label}">t</td>
+          <td class="text-nowrap" th:text="${@fmt.date(l.startDate)} + ' – ' + ${@fmt.date(l.endDate)}">d</td>
+          <td th:text="${l.days}">1</td>
+          <td style="max-width:220px" class="small" th:text="${l.reason}">reason</td>
+          <td><span th:replace="~{fragments/components :: status(${l.status})}"></span></td>
+          <td class="small"><span th:if="${l.reviewedBy != null}" th:text="${l.reviewedBy.fullName + ' · ' + @fmt.dateTime(l.reviewedAt)}">by</span>
+            <div class="text-muted" th:if="${l.reviewComment != null}" th:text="'“' + ${l.reviewComment} + '”'">c</div></td>
+          <td class="text-end text-nowrap">
+            <th:block th:if="${l.status.name() == 'PENDING'}">
+              <span class="small text-muted" th:if="${l.employee.id == meEmployeeId}">Needs another HR approver</span>
+              <th:block th:unless="${l.employee.id == meEmployeeId}">
+                <button type="button" class="btn btn-sm btn-soft" th:attr="data-review-url=@{/hr/leaves/{id}/approve(id=${l.id})}" data-review-title="Approve leave request" data-review-label="Approve" data-review-class="btn-primary-x" data-review-required="false"><i class="bi bi-check2"></i> Approve</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" th:attr="data-review-url=@{/hr/leaves/{id}/reject(id=${l.id})}" data-review-title="Reject leave request" data-review-label="Reject" data-review-class="btn-danger" data-review-required="true"><i class="bi bi-x"></i> Reject</button>
+              </th:block>
+            </th:block>
+          </td>
+        </tr></tbody>
+      </table>
+    </div>
+    <th:block th:unless="${page.hasContent()}"><div th:replace="~{fragments/components :: empty('bi-calendar2-x', 'No leave requests match')}"></div></th:block>
+    <div th:replace="~{fragments/components :: pagination(${page}, ${path}, ${qs})}"></div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'my-profile')}">
+<head><title>My Profile · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>My Profile</h1><p>Your details. Name, department, salary and role are managed by HR.</p></div>
+    <a th:href="@{/profile/password}" class="btn btn-soft"><i class="bi bi-key me-1"></i>Change password</a></div>
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="card-x text-center card-body-x">
+        <div class="avatar lg mx-auto mb-3" th:text="${employee.initials}">AB</div>
+        <h2 class="h5 fw-bold mb-0" th:text="${employee.fullName}">Name</h2>
+        <div class="text-muted" th:text="${employee.designation}">Designation</div>
+        <div class="mt-2"><span th:replace="~{fragments/components :: status(${role})}"></span></div>
+        <dl class="kv text-start mt-4">
+          <dt>Employee ID</dt><dd th:text="${employee.employeeCode}">ID</dd>
+          <dt>Email</dt><dd th:text="${employee.email}">e</dd>
+          <dt>Department</dt><dd th:text="${employee.department != null ? employee.department.name : '—'}">d</dd>
+          <dt>Joined</dt><dd th:text="${@fmt.date(employee.dateOfJoining)}">d</dd>
+          <dt>Date of birth</dt><dd th:text="${@fmt.date(employee.dateOfBirth)}">d</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <form class="card-x" method="post" novalidate th:object="${form}" th:action="@{/profile}">
+        <div class="card-head"><h2>Contact details</h2></div>
+        <div class="card-body-x"><div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="phone">Phone *</label><input class="form-control" id="phone" th:field="*{phone}" maxlength="20" required><div class="field-error" th:errors="*{phone}"></div></div>
+          <div class="col-12"><label class="form-label" for="address">Address</label><textarea class="form-control" id="address" rows="3" th:field="*{address}" maxlength="255"></textarea><div class="field-error" th:errors="*{address}"></div></div>
+        </div></div>
+        <div class="card-body-x border-top text-end"><button class="btn btn-primary-x" type="submit"><i class="bi bi-check2 me-1"></i>Save changes</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

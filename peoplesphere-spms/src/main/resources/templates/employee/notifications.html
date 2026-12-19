@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'notifications')}">
+<head><title>Notifications · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>Notifications</h1><p>Updates about leave, payroll and attendance.</p></div>
+    <form th:action="@{/notifications/read-all}" method="post"><button class="btn btn-soft" type="submit"><i class="bi bi-check2-all me-1"></i>Mark all as read</button></form></div>
+  <div class="card-x">
+    <ul class="activity" th:if="${page.hasContent()}">
+      <li th:each="n : ${page.content}" th:classappend="${!n.read} ? 'notif-unread'">
+        <div class="bubble"><i class="bi" th:classappend="${n.type.icon}"></i></div>
+        <div class="flex-grow-1"><div class="fw-semibold"><span th:text="${n.title}">t</span> <span class="badge bg-danger ms-1" th:if="${!n.read}">New</span></div>
+          <div th:text="${n.message}">m</div><small class="text-muted" th:text="${@fmt.dateTime(n.createdAt)}">time</small></div>
+        <div class="d-flex gap-1 align-items-start">
+          <form th:if="${n.link != null}" th:action="@{/notifications/{id}/read(id=${n.id},next='open')}" method="post"><button class="btn btn-sm btn-outline-x" type="submit">Open</button></form>
+          <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post"><button class="btn btn-sm btn-soft" type="submit" title="Mark as read"><i class="bi bi-check2"></i></button></form>
+        </div>
+      </li>
+    </ul>
+    <th:block th:unless="${page.hasContent()}"><div th:replace="~{fragments/components :: empty('bi-bell-slash', 'No notifications yet')}"></div></th:block>
+    <div th:replace="~{fragments/components :: pagination(${page}, ${path}, ${qs})}"></div>
+  </div>
+</main>
+</body>
+</html>

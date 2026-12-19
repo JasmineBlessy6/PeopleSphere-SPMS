@@ -1,0 +1,4 @@
+# Copy this file to application-local.properties (same folder), edit, and run with profile "local".
+# application-local.properties is git-ignored so your password never gets committed.
+spring.datasource.username=root
+spring.datasource.password=YOUR_MYSQL_PASSWORD_HERE

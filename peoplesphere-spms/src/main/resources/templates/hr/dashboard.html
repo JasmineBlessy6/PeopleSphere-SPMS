@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'dashboard')}">
+<head><title>HR Dashboard · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1>HR Dashboard</h1><p th:text="'Welcome back, ' + ${me.fullName} + '. Here is what is happening today.'">Welcome</p></div>
+    <div class="d-flex gap-2 no-print">
+      <a th:href="@{/hr/employees/new}" class="btn btn-primary-x"><i class="bi bi-person-plus me-1"></i>Add employee</a>
+      <a th:href="@{/hr/payroll/generate}" class="btn btn-soft"><i class="bi bi-cash-stack me-1"></i>Generate payroll</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-sm-6 col-xl"><div class="card-x stat"><div class="ico ico-purple"><i class="bi bi-people"></i></div><div><div class="num" th:text="${dash.totalEmployees}">0</div><div class="lbl">Active employees</div></div></div></div>
+    <div class="col-12 col-sm-6 col-xl"><div class="card-x stat"><div class="ico ico-blue"><i class="bi bi-diagram-3"></i></div><div><div class="num" th:text="${dash.totalDepartments}">0</div><div class="lbl">Departments</div></div></div></div>
+    <div class="col-12 col-sm-6 col-xl"><div class="card-x stat"><div class="ico ico-green"><i class="bi bi-person-check"></i></div><div><div class="num" th:text="${dash.presentToday}">0</div><div class="lbl">Present today</div></div></div></div>
+    <div class="col-12 col-sm-6 col-xl"><div class="card-x stat"><div class="ico ico-amber"><i class="bi bi-hourglass-split"></i></div><div><div class="num" th:text="${dash.pendingLeaves}">0</div><div class="lbl">Pending leave requests</div></div></div></div>
+    <div class="col-12 col-xl"><div class="card-x stat"><div class="ico ico-navy"><i class="bi bi-wallet2"></i></div><div><div class="num" th:text="${@fmt.money(dash.payrollTotal)}">₹0</div><div class="lbl" th:text="'Net payroll · ' + ${dash.payrollMonthLabel}">Payroll</div></div></div></div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-4"><div class="card-x h-100"><div class="card-head"><h2>Employees by department</h2></div><div class="card-body-x"><div class="chart-box"><canvas id="deptChart" aria-label="Department-wise employee distribution" role="img"></canvas></div></div></div></div>
+    <div class="col-lg-8"><div class="card-x h-100"><div class="card-head"><h2>Monthly attendance trend</h2><small class="text-muted">Last 6 months</small></div><div class="card-body-x"><div class="chart-box"><canvas id="attendanceChart" aria-label="Monthly attendance trends" role="img"></canvas></div></div></div></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-5"><div class="card-x h-100"><div class="card-head"><h2>Leave requests by status</h2></div><div class="card-body-x"><div class="chart-box"><canvas id="leaveChart" aria-label="Leave request statistics" role="img"></canvas></div></div></div></div>
+    <div class="col-lg-7"><div class="card-x h-100"><div class="card-head"><h2>Monthly payroll summary</h2><small class="text-muted">Net salary paid/payable</small></div><div class="card-body-x"><div class="chart-box"><canvas id="payrollChart" aria-label="Monthly payroll summary" role="img"></canvas></div></div></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card-x h-100">
+        <div class="card-head"><h2>Pending approvals</h2><a th:href="@{/hr/leaves(status='PENDING')}" class="small">View all</a></div>
+        <div class="table-responsive-x">
+          <table class="table-x" th:if="${!dash.pendingApprovals.isEmpty()}">
+            <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th></tr></thead>
+            <tbody>
+              <tr th:each="l : ${dash.pendingApprovals}">
+                <td><div class="person"><div class="avatar" th:text="${l.employee.initials}">AB</div><div><span class="fw-semibold" th:text="${l.employee.fullName}">Name</span><small th:text="${l.employee.employeeCode}">ID</small></div></div></td>
+                <td th:text="${l.leaveType.label}">Casual</td>
+                <td th:text="${@fmt.date(l.startDate)} + ' – ' + ${@fmt.date(l.endDate)}">dates</td>
+                <td th:text="${l.days}">1</td>
+              </tr>
+            </tbody>
+          </table>
+          <th:block th:if="${dash.pendingApprovals.isEmpty()}"><div th:replace="~{fragments/components :: empty('bi-check2-all', 'No pending approvals')}"></div></th:block>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-x h-100">
+        <div class="card-head"><h2>Recent activity</h2></div>
+        <ul class="activity" th:if="${!dash.recentActivity.isEmpty()}">
+          <li th:each="a : ${dash.recentActivity}">
+            <div class="bubble"><i class="bi bi-lightning-charge"></i></div>
+            <div><div class="fw-semibold" th:text="${#strings.replace(a.action, '_', ' ')}">ACTION</div><small th:text="${a.details}">details</small><br><small class="text-muted" th:text="${@fmt.ago(a.createdAt)}">now</small></div>
+          </li>
+        </ul>
+        <th:block th:if="${dash.recentActivity.isEmpty()}"><div th:replace="~{fragments/components :: empty('bi-activity', 'No activity yet')}"></div></th:block>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">window.SPMS_CHARTS = /*[[${charts}]]*/ {};</script>
+  <script th:src="@{/js/charts.js}"></script>
+</main>
+</body>
+</html>

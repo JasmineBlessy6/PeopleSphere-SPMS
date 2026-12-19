@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'my-payslips')}">
+<head><title>Payslip · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head no-print"><div><h1>Payslip</h1></div>
+    <div class="d-flex gap-2"><a th:href="${backUrl}" class="btn btn-outline-x"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      <button type="button" class="btn btn-primary-x" data-print><i class="bi bi-printer me-1"></i>Print</button></div></div>
+  <div class="card-x payslip">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div><div class="h4 fw-bold mb-0">PeopleSphere</div><small class="text-muted">Simplifying People. Empowering Productivity.</small></div>
+      <div class="text-end"><div class="fw-bold" th:text="'Payslip · ' + ${payslip.periodLabel}">Payslip</div>
+        <span th:replace="~{fragments/components :: status(${payslip.paymentStatus})}"></span>
+        <div class="small text-muted" th:if="${payslip.paymentDate != null}" th:text="'Paid on ' + ${@fmt.date(payslip.paymentDate)}">d</div></div>
+    </div>
+    <dl class="kv mb-4">
+      <dt>Employee ID</dt><dd th:text="${payslip.employee.employeeCode}">ID</dd>
+      <dt>Employee name</dt><dd th:text="${payslip.employee.fullName}">Name</dd>
+      <dt>Department</dt><dd th:text="${payslip.employee.department != null ? payslip.employee.department.name : '—'}">d</dd>
+      <dt>Designation</dt><dd th:text="${payslip.employee.designation}">d</dd>
+      <dt>Pay period</dt><dd th:text="${payslip.periodLabel}">p</dd>
+    </dl>
+    <table class="w-100 mb-3">
+      <tbody>
+        <tr class="border-bottom"><td>Basic salary</td><td class="text-end" th:text="${@fmt.money(payslip.basicSalary)}">x</td></tr>
+        <tr class="border-bottom"><td>Allowances</td><td class="text-end" th:text="${@fmt.money(payslip.allowances)}">x</td></tr>
+        <tr class="border-bottom"><td>Bonuses</td><td class="text-end" th:text="${@fmt.money(payslip.bonuses)}">x</td></tr>
+        <tr class="border-bottom fw-semibold"><td>Gross earnings</td><td class="text-end" th:text="${@fmt.money(payslip.grossSalary)}">x</td></tr>
+        <tr class="border-bottom"><td>Deductions</td><td class="text-end" th:text="'− ' + ${@fmt.money(payslip.deductions)}">x</td></tr>
+        <tr class="border-bottom"><td th:text="'Tax (' + ${payslip.taxPercent} + '% of gross)'">Tax</td><td class="text-end" th:text="'− ' + ${@fmt.money(payslip.taxAmount)}">x</td></tr>
+      </tbody>
+    </table>
+    <div class="net"><span>Net salary</span><span th:text="${@fmt.money(payslip.netSalary)}">₹0</span></div>
+    <p class="small text-muted mt-3 mb-0">Net Salary = Basic + Allowances + Bonuses − Deductions − Tax. This is a system-generated payslip.</p>
+  </div>
+</main>
+</body>
+</html>

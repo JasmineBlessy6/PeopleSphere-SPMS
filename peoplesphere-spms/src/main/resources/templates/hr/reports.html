@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'reports')}">
+<head><title>Reports · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>Reports</h1><p>Filter, print or export HR data as CSV. Reports contain sensitive information and are visible to HR only.</p></div></div>
+  <div class="row g-3">
+    <div class="col-md-6 col-xl-4" th:each="t : ${types}">
+      <a class="card-x stat text-decoration-none text-reset h-100" th:href="@{/hr/reports/{s}(s=${t.slug})}">
+        <div class="ico ico-purple"><i class="bi" th:classappend="${t.icon}"></i></div>
+        <div><div class="fw-bold" th:text="${t.title}">Report</div><div class="lbl">Open, filter, print or export</div></div>
+        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+      </a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

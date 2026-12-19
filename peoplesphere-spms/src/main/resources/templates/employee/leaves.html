@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'my-leave')}">
+<head><title>My Leave · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>My Leave</h1><p>Balances, request history and approval status.</p></div>
+    <a th:href="@{/my/leaves/apply}" class="btn btn-primary-x"><i class="bi bi-send-plus me-1"></i>Apply for leave</a></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4" th:each="b : ${balances}"><div class="card-x balance">
+      <div class="text-muted small" th:text="${b.leaveType.label}">t</div>
+      <div><span class="h3 fw-bold" th:text="${b.availableDays}">0</span><span class="text-muted" th:text="' of ' + ${b.totalDays} + ' days available'"> of 12</span></div>
+      <div class="bar"><span th:style="'width:' + ${b.totalDays == 0 ? 0 : (b.availableDays * 100 / b.totalDays)} + '%'"></span></div>
+      <small class="text-muted" th:text="${b.pendingDays} + ' pending · ' + ${b.usedDays} + ' used'">x</small></div></div>
+  </div>
+  <div class="card-x"><div class="card-head"><h2>Request history</h2></div>
+    <div class="table-responsive-x" th:if="${page.hasContent()}">
+      <table class="table-x"><thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Decision</th><th class="text-end">Action</th></tr></thead>
+        <tbody><tr th:each="l : ${page.content}">
+          <td th:text="${l.leaveType.label}">t</td><td class="text-nowrap" th:text="${@fmt.date(l.startDate)} + ' – ' + ${@fmt.date(l.endDate)}">d</td><td th:text="${l.days}">1</td>
+          <td class="small" style="max-width:220px" th:text="${l.reason}">r</td><td><span th:replace="~{fragments/components :: status(${l.status})}"></span></td>
+          <td class="small"><span th:if="${l.reviewedBy != null}" th:text="${l.reviewedBy.fullName + ' · ' + @fmt.dateTime(l.reviewedAt)}">by</span><div class="text-muted" th:if="${l.reviewComment != null}" th:text="'“' + ${l.reviewComment} + '”'">c</div></td>
+          <td class="text-end"><form th:if="${l.status.name() == 'PENDING' or (l.status.name() == 'APPROVED' and l.startDate.isAfter(today))}" th:action="@{/my/leaves/{id}/cancel(id=${l.id})}" method="post" data-confirm="Cancel this leave request? Any reserved or used balance will be restored." data-confirm-label="Cancel request">
+            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x-circle me-1"></i>Cancel</button></form></td>
+        </tr></tbody></table>
+    </div>
+    <th:block th:unless="${page.hasContent()}"><div th:replace="~{fragments/components :: empty('bi-calendar2', 'You have not applied for leave yet')}"></div></th:block>
+    <div th:replace="~{fragments/components :: pagination(${page}, ${path}, ${qs})}"></div>
+  </div>
+</main>
+</body>
+</html>

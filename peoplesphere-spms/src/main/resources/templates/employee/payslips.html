@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'my-payslips')}">
+<head><title>My Payslips · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>My Payslips</h1><p>Only you can see your payslips.</p></div></div>
+  <div class="card-x">
+    <div class="table-responsive-x" th:if="${page.hasContent()}">
+      <table class="table-x"><thead><tr><th>Period</th><th>Gross</th><th>Deductions + tax</th><th>Net salary</th><th>Status</th><th class="text-end">Payslip</th></tr></thead>
+        <tbody><tr th:each="p : ${page.content}"><td class="fw-semibold" th:text="${p.periodLabel}">Oct</td><td th:text="${@fmt.money(p.grossSalary)}">g</td>
+          <td th:text="${@fmt.money(p.deductions.add(p.taxAmount))}">d</td><td class="fw-bold" th:text="${@fmt.money(p.netSalary)}">n</td>
+          <td><span th:replace="~{fragments/components :: status(${p.paymentStatus})}"></span></td>
+          <td class="text-end"><a class="btn btn-sm btn-soft" th:href="@{/my/payslips/{id}(id=${p.id})}"><i class="bi bi-receipt me-1"></i>View</a></td></tr></tbody></table>
+    </div>
+    <th:block th:unless="${page.hasContent()}"><div th:replace="~{fragments/components :: empty('bi-receipt', 'No payslips have been published yet')}"></div></th:block>
+    <div th:replace="~{fragments/components :: pagination(${page}, ${path}, ${qs})}"></div>
+  </div>
+</main>
+</body>
+</html>

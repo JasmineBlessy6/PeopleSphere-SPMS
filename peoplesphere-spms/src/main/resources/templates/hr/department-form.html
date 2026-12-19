@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'departments')}">
+<head><title>Department form · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1 th:text="${isNew} ? 'Add department' : 'Edit department'">Department</h1></div>
+    <a th:href="@{/hr/departments}" class="btn btn-outline-x"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+  <form class="card-x" method="post" novalidate th:object="${form}" th:action="${isNew} ? @{/hr/departments} : @{/hr/departments/{id}(id=${dept.id})}">
+    <div class="card-body-x"><div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="name">Name *</label><input class="form-control" id="name" th:field="*{name}" maxlength="100" required>
+        <div class="field-error" th:errors="*{name}"></div></div>
+      <div class="col-md-6"><label class="form-label" for="headId">Department head</label>
+        <select class="form-select" id="headId" th:field="*{headId}"><option value="">No head assigned</option>
+          <option th:each="c : ${candidates}" th:value="${c.id}" th:text="${c.fullName + ' (' + c.employeeCode + ')'}"></option></select></div>
+      <div class="col-12"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" rows="3" th:field="*{description}" maxlength="255"></textarea>
+        <div class="field-error" th:errors="*{description}"></div></div>
+    </div></div>
+    <div class="card-body-x border-top d-flex justify-content-end gap-2">
+      <a th:href="@{/hr/departments}" class="btn btn-outline-x">Cancel</a>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-check2 me-1"></i><span th:text="${isNew} ? 'Create department' : 'Save changes'">Save</span></button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+*.class
+*.log
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+.classpath
+.project
+.settings/
+.factorypath
+# Local secrets / machine-specific configuration
+src/main/resources/application-local.properties
+.env
+.env.*
+*.env
+!.env.example

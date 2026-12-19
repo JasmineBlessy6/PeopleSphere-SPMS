@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'employees')}">
+<head><title>Employees · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1>Employee Management</h1><p>Create, search and manage employee profiles and accounts.</p></div>
+    <a th:href="@{/hr/employees/new}" class="btn btn-primary-x"><i class="bi bi-person-plus me-1"></i>Add employee</a>
+  </div>
+  <div class="card-x">
+    <form class="filters" method="get" th:action="@{/hr/employees}">
+      <div><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" th:value="${q}" placeholder="Name, ID or email"></div>
+      <div><label class="form-label" for="departmentId">Department</label>
+        <select class="form-select" id="departmentId" name="departmentId"><option value="">All departments</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == departmentId}"></option></select></div>
+      <div><label class="form-label" for="status">Status</label>
+        <select class="form-select" id="status" name="status"><option value="">Any status</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-search me-1"></i>Filter</button>
+      <a th:href="@{/hr/employees}" class="btn btn-outline-x">Reset</a>
+    </form>
+    <div class="table-responsive-x" th:if="${page.hasContent()}">
+      <table class="table-x">
+        <thead><tr><th>Employee</th><th>Department</th><th>Designation</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${page.content}">
+            <td><div class="person"><div class="avatar" th:text="${e.initials}">AB</div><div><a class="fw-semibold" th:href="@{/hr/employees/{id}(id=${e.id})}" th:text="${e.fullName}">Name</a><small th:text="${e.employeeCode + ' · ' + e.email}">ID</small></div></div></td>
+            <td th:text="${e.department != null ? e.department.name : '—'}">Dept</td>
+            <td th:text="${e.designation}">Designation</td>
+            <td><th:block th:if="${e.user != null}"><span th:replace="~{fragments/components :: status(${e.user.role})}"></span></th:block></td>
+            <td><span th:replace="~{fragments/components :: status(${e.status})}"></span></td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-x" th:href="@{/hr/employees/{id}(id=${e.id})}" title="View"><i class="bi bi-eye"></i></a>
+              <a class="btn btn-sm btn-soft" th:href="@{/hr/employees/{id}/edit(id=${e.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <th:block th:unless="${page.hasContent()}"><div th:replace="~{fragments/components :: empty('bi-people', 'No employees match your filters')}"></div></th:block>
+    <div th:replace="~{fragments/components :: pagination(${page}, ${path}, ${qs})}"></div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'dashboard')}">
+<head><title>My Dashboard · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="welcome mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+      <div><h1 class="h3 fw-bold mb-0" th:text="'Welcome, ' + ${employee.fullName} + '!'">Welcome</h1>
+        <p th:text="${employee.employeeCode + ' · ' + employee.designation + ' · ' + (employee.department != null ? employee.department.name : 'No department')}">info</p></div>
+      <a th:href="@{/my/attendance}" class="btn btn-light fw-semibold"><i class="bi bi-clock-history me-1"></i>Open attendance</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-4">
+      <div class="clock-card h-100">
+        <div class="text-white-50 small">Today's attendance</div>
+        <th:block th:if="${today == null}"><div class="h4 mt-1">Not checked in</div><a th:href="@{/my/attendance}" class="btn btn-light btn-sm mt-2">Go to check-in</a></th:block>
+        <th:block th:if="${today != null}">
+          <div class="h4 mt-1" th:text="${today.status.label}">Present</div>
+          <div class="small text-white-50" th:text="'In: ' + ${@fmt.time(today.checkIn)} + '  ·  Out: ' + ${@fmt.time(today.checkOut)}">times</div>
+        </th:block>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="card-x h-100"><div class="card-head"><h2>Leave balance</h2><a th:href="@{/my/leaves/apply}" class="small">Apply for leave</a></div>
+        <div class="row g-0">
+          <div class="col-md-4 balance" th:each="b : ${balances}">
+            <div class="text-muted small" th:text="${b.leaveType.label}">Casual</div>
+            <div><span class="h4 fw-bold" th:text="${b.availableDays}">0</span><span class="text-muted" th:text="' / ' + ${b.totalDays} + ' days'"> / 12</span></div>
+            <div class="bar"><span th:style="'width:' + ${b.totalDays == 0 ? 0 : (b.availableDays * 100 / b.totalDays)} + '%'"></span></div>
+            <small class="text-muted" th:text="${b.pendingDays} + ' pending · ' + ${b.usedDays} + ' used'">x</small>
+          </div>
+        </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card-x h-100"><div class="card-head"><h2>Latest payslip</h2></div>
+        <div class="card-body-x" th:if="${latestPayslip != null}">
+          <div class="text-muted small" th:text="${latestPayslip.periodLabel}">Month</div>
+          <div class="h3 fw-bold" th:text="${@fmt.money(latestPayslip.netSalary)}">₹0</div>
+          <span th:replace="~{fragments/components :: status(${latestPayslip.paymentStatus})}"></span>
+          <div class="mt-3"><a th:href="@{/my/payslips/{id}(id=${latestPayslip.id})}" class="btn btn-soft btn-sm">View payslip</a></div>
+        </div>
+        <th:block th:if="${latestPayslip == null}"><div th:replace="~{fragments/components :: empty('bi-receipt', 'No payslips yet')}"></div></th:block>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card-x h-100"><div class="card-head"><h2>Pending leave requests</h2><a th:href="@{/my/leaves}" class="small">All</a></div>
+        <ul class="activity" th:if="${!pendingLeaves.isEmpty()}"><li th:each="l : ${pendingLeaves}">
+          <div class="bubble"><i class="bi bi-hourglass-split"></i></div>
+          <div><div class="fw-semibold" th:text="${l.leaveType.label}">t</div><small th:text="${@fmt.date(l.startDate)} + ' – ' + ${@fmt.date(l.endDate)} + ' (' + ${l.days} + ' day(s))'">d</small></div></li></ul>
+        <th:block th:if="${pendingLeaves.isEmpty()}"><div th:replace="~{fragments/components :: empty('bi-check2-circle', 'No pending requests')}"></div></th:block>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card-x h-100"><div class="card-head"><h2>Recent notifications</h2><a th:href="@{/notifications}" class="small">All</a></div>
+        <ul class="activity" th:if="${!recentNotifications.isEmpty()}"><li th:each="n : ${recentNotifications}" th:classappend="${!n.read} ? 'notif-unread'">
+          <div class="bubble"><i class="bi" th:classappend="${n.type.icon}"></i></div>
+          <div><div class="fw-semibold" th:text="${n.title}">t</div><small th:text="${n.message}">m</small><br><small class="text-muted" th:text="${@fmt.ago(n.createdAt)}">now</small></div></li></ul>
+        <th:block th:if="${recentNotifications.isEmpty()}"><div th:replace="~{fragments/components :: empty('bi-bell', 'You are all caught up')}"></div></th:block>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

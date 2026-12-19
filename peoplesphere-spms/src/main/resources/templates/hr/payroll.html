@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'payroll-mgmt')}">
+<head><title>Payroll · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1>Payroll Management</h1><p>Monthly payroll history. Net = Basic + Allowances + Bonuses − Deductions − Tax.</p></div>
+    <a th:href="@{/hr/payroll/generate}" class="btn btn-primary-x"><i class="bi bi-cash-stack me-1"></i>Generate payroll</a>
+  </div>
+  <div class="card-x">
+    <form class="filters" method="get" th:action="@{/hr/payroll}">
+      <div><label class="form-label" for="month">Pay period</label><input type="month" class="form-control" id="month" name="month" th:value="${month}"></div>
+      <div><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" th:value="${q}" placeholder="Name or ID"></div>
+      <div><label class="form-label" for="departmentId">Department</label><select class="form-select" id="departmentId" name="departmentId"><option value="">All</option>
+        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == departmentId}"></option></select></div>
+      <div><label class="form-label" for="status">Payment</label><select class="form-select" id="status" name="status"><option value="">Any</option>
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-search me-1"></i>Filter</button>
+      <a th:href="@{/hr/payroll}" class="btn btn-outline-x">Reset</a>
+    </form>
+    <div class="table-responsive-x" th:if="${page.hasContent()}">
+      <table class="table-x">
+        <thead><tr><th>Employee</th><th>Period</th><th>Basic</th><th>Allow.</th><th>Bonus</th><th>Deduct.</th><th>Tax</th><th>Net salary</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody><tr th:each="p : ${page.content}">
+          <td><div class="person"><div class="avatar" th:text="${p.employee.initials}">AB</div><div><span class="fw-semibold" th:text="${p.employee.fullName}">Name</span><small th:text="${p.employee.employeeCode}">ID</small></div></div></td>
+          <td class="text-nowrap" th:text="${p.periodLabel}">Oct 2026</td>
+          <td th:text="${@fmt.money(p.basicSalary)}">b</td><td th:text="${@fmt.money(p.allowances)}">a</td><td th:text="${@fmt.money(p.bonuses)}">b</td>
+          <td th:text="${@fmt.money(p.deductions)}">d</td><td th:text="${@fmt.money(p.taxAmount)}">t</td>
+          <td class="fw-bold" th:text="${@fmt.money(p.netSalary)}">n</td>
+          <td><span th:replace="~{fragments/components :: status(${p.paymentStatus})}"></span><small class="d-block text-muted" th:if="${p.paymentDate != null}" th:text="${@fmt.date(p.paymentDate)}">d</small></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-x" th:href="@{/hr/payroll/{id}(id=${p.id})}" title="View / print payslip"><i class="bi bi-printer"></i></a>
+            <form class="d-inline" th:if="${p.paymentStatus.name() == 'PENDING'}" th:action="@{/hr/payroll/{id}/mark-paid(id=${p.id})}" method="post" data-confirm="Mark this salary as paid today?" data-confirm-label="Mark as paid">
+              <button class="btn btn-sm btn-soft" type="submit"><i class="bi bi-check2-circle me-1"></i>Mark paid</button></form>
+          </td>
+        </tr></tbody>
+      </table>
+    </div>
+    <th:block th:unless="${page.hasContent()}"><div th:replace="~{fragments/components :: empty('bi-wallet2', 'No payroll records match')}"></div></th:block>
+    <div th:replace="~{fragments/components :: pagination(${page}, ${path}, ${qs})}"></div>
+  </div>
+</main>
+</body>
+</html>

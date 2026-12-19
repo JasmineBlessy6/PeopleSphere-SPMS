@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'attendance-mgmt')}">
+<head><title>Attendance · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1>Attendance Management</h1><p>Search records, correct entries and mark absences. Every correction is audit-logged.</p></div>
+    <form class="d-flex gap-2 align-items-end no-print" th:action="@{/hr/attendance/generate-absences}" method="post" data-confirm="Mark every active employee without a record or approved leave on this date as Absent?" data-confirm-label="Mark absences">
+      <div><label class="form-label" for="absDate">Mark absences for</label><input type="date" class="form-control" id="absDate" name="date" th:value="${date != null ? date : today}" th:max="${today}" required></div>
+      <button class="btn btn-soft" type="submit"><i class="bi bi-person-x me-1"></i>Mark absences</button>
+    </form>
+  </div>
+  <div class="card-x">
+    <form class="filters" method="get" th:action="@{/hr/attendance}">
+      <div><label class="form-label" for="date">Date</label><input type="date" class="form-control" id="date" name="date" th:value="${date}"></div>
+      <div><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" th:value="${q}" placeholder="Name or ID"></div>
+      <div><label class="form-label" for="departmentId">Department</label><select class="form-select" id="departmentId" name="departmentId"><option value="">All</option>
+        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == departmentId}"></option></select></div>
+      <div><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">Any</option>
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-search me-1"></i>Filter</button>
+      <a th:href="@{/hr/attendance}" class="btn btn-outline-x">Reset</a>
+    </form>
+    <div class="table-responsive-x" th:if="${page.hasContent()}">
+      <table class="table-x">
+        <thead><tr><th>Employee</th><th>Date</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Status</th><th>Remarks</th><th class="text-end">Action</th></tr></thead>
+        <tbody><tr th:each="a : ${page.content}">
+          <td><div class="person"><div class="avatar" th:text="${a.employee.initials}">AB</div><div><span class="fw-semibold" th:text="${a.employee.fullName}">Name</span><small th:text="${a.employee.employeeCode}">ID</small></div></div></td>
+          <td th:text="${@fmt.date(a.attendanceDate)}">d</td><td th:text="${@fmt.time(a.checkIn)}">in</td><td th:text="${@fmt.time(a.checkOut)}">out</td>
+          <td th:text="${a.workHours != null ? a.workHours : '—'}">h</td>
+          <td><span th:replace="~{fragments/components :: status(${a.status})}"></span> <i class="bi bi-pencil-square text-muted" title="Corrected by HR" th:if="${a.corrected}"></i></td>
+          <td class="small text-muted" th:text="${a.remarks}">r</td>
+          <td class="text-end"><a class="btn btn-sm btn-soft" th:href="@{/hr/attendance/{id}/edit(id=${a.id})}"><i class="bi bi-pencil me-1"></i>Correct</a></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <th:block th:unless="${page.hasContent()}"><div th:replace="~{fragments/components :: empty('bi-calendar-x', 'No attendance records match')}"></div></th:block>
+    <div th:replace="~{fragments/components :: pagination(${page}, ${path}, ${qs})}"></div>
+  </div>
+</main>
+</body>
+</html>

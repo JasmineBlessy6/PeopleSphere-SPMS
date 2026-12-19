@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'payroll-mgmt')}">
+<head><title>Generate payroll · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>Generate payroll</h1><p>Creates payslips for the selected month. Existing records for an employee and month are never duplicated.</p></div>
+    <a th:href="@{/hr/payroll}" class="btn btn-outline-x"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+  <form class="card-x" method="post" novalidate th:object="${form}" th:action="@{/hr/payroll/generate}">
+    <div class="card-body-x"><div class="row g-3">
+      <div class="col-md-4"><label class="form-label" for="period">Pay period *</label><input type="month" class="form-control" id="period" th:field="*{period}" th:max="${maxPeriod}" required>
+        <div class="field-error" th:errors="*{period}"></div></div>
+      <div class="col-md-8"><label class="form-label" for="employeeId">Employee</label>
+        <select class="form-select" id="employeeId" th:field="*{employeeId}"><option value="">All active employees</option>
+          <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName + ' (' + e.employeeCode + ')'}"></option></select></div>
+      <div class="col-md-3"><label class="form-label" for="allowances">Allowances (each) *</label><input type="number" step="0.01" min="0" class="form-control" id="allowances" th:field="*{allowances}"><div class="field-error" th:errors="*{allowances}"></div></div>
+      <div class="col-md-3"><label class="form-label" for="bonuses">Bonuses (each) *</label><input type="number" step="0.01" min="0" class="form-control" id="bonuses" th:field="*{bonuses}"><div class="field-error" th:errors="*{bonuses}"></div></div>
+      <div class="col-md-3"><label class="form-label" for="deductions">Deductions (each) *</label><input type="number" step="0.01" min="0" class="form-control" id="deductions" th:field="*{deductions}"><div class="field-error" th:errors="*{deductions}"></div></div>
+      <div class="col-md-3"><label class="form-label" for="taxPercent">Tax % of gross *</label><input type="number" step="0.01" min="0" max="100" class="form-control" id="taxPercent" th:field="*{taxPercent}"><div class="field-error" th:errors="*{taxPercent}"></div></div>
+      <div class="col-12"><div class="alert alert-info mb-0 small"><i class="bi bi-info-circle me-1"></i>
+        Net salary = Basic + Allowances + Bonuses − Deductions − Tax, where Tax = (Basic + Allowances + Bonuses) × Tax %. The tax percentage is whatever you enter here; PeopleSphere does not apply statutory tax slabs and makes no compliance claims.</div></div>
+    </div></div>
+    <div class="card-body-x border-top d-flex justify-content-end gap-2">
+      <a th:href="@{/hr/payroll}" class="btn btn-outline-x">Cancel</a>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-lightning-charge me-1"></i>Generate payroll</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'attendance-mgmt')}">
+<head><title>Correct attendance · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head">
+    <div><h1>Correct attendance</h1><p th:text="${record.employee.fullName + ' (' + record.employee.employeeCode + ') · ' + @fmt.date(record.attendanceDate)}">who</p></div>
+    <a th:href="@{/hr/attendance(date=${record.attendanceDate})}" class="btn btn-outline-x"><i class="bi bi-arrow-left me-1"></i>Back</a>
+  </div>
+  <form class="card-x" method="post" novalidate th:object="${form}" th:action="@{/hr/attendance/{id}(id=${record.id})}">
+    <div class="card-body-x"><div class="row g-3">
+      <div class="col-md-4"><label class="form-label" for="checkInTime">Check-in time</label><input type="time" class="form-control" id="checkInTime" th:field="*{checkInTime}">
+        <div class="field-error" th:errors="*{checkInTime}"></div></div>
+      <div class="col-md-4"><label class="form-label" for="checkOutTime">Check-out time</label><input type="time" class="form-control" id="checkOutTime" th:field="*{checkOutTime}">
+        <div class="field-error" th:errors="*{checkOutTime}"></div></div>
+      <div class="col-md-4"><label class="form-label" for="status">Status *</label><select class="form-select" id="status" th:field="*{status}">
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"></option></select>
+        <div class="field-error" th:errors="*{status}"></div></div>
+      <div class="col-12"><label class="form-label" for="reason">Reason for correction *</label><textarea class="form-control" id="reason" rows="2" th:field="*{reason}" maxlength="255" required></textarea>
+        <div class="field-error" th:errors="*{reason}"></div><div class="form-text">Recorded in the audit log with the before/after values.</div></div>
+    </div></div>
+    <div class="card-body-x border-top d-flex justify-content-end gap-2">
+      <a th:href="@{/hr/attendance(date=${record.attendanceDate})}" class="btn btn-outline-x">Cancel</a>
+      <button class="btn btn-primary-x" type="submit"><i class="bi bi-check2 me-1"></i>Save correction</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

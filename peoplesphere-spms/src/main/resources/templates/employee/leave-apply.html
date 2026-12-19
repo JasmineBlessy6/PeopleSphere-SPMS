@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'apply-leave')}">
+<head><title>Apply for leave · PeopleSphere SPMS</title></head>
+<body>
+<main>
+  <div class="page-head"><div><h1>Apply for leave</h1><p>Weekends are not counted. Your request goes to an HR administrator for approval.</p></div>
+    <a th:href="@{/my/leaves}" class="btn btn-outline-x"><i class="bi bi-arrow-left me-1"></i>My requests</a></div>
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <form class="card-x" method="post" novalidate th:object="${form}" th:action="@{/my/leaves/apply}">
+        <div class="card-body-x"><div class="row g-3">
+          <div class="col-12"><label class="form-label" for="leaveType">Leave type *</label>
+            <select class="form-select" id="leaveType" th:field="*{leaveType}" required><option value="">Select…</option>
+              <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option></select>
+            <div class="field-error" th:errors="*{leaveType}"></div></div>
+          <div class="col-md-6"><label class="form-label" for="startDate">Start date *</label><input type="date" class="form-control" id="startDate" th:field="*{startDate}" th:min="${minDate}" required><div class="field-error" th:errors="*{startDate}"></div></div>
+          <div class="col-md-6"><label class="form-label" for="endDate">End date *</label><input type="date" class="form-control" id="endDate" th:field="*{endDate}" th:min="${minDate}" required><div class="field-error" th:errors="*{endDate}"></div></div>
+          <div class="col-12"><label class="form-label" for="reason">Reason *</label><textarea class="form-control" id="reason" rows="3" th:field="*{reason}" maxlength="500" required></textarea><div class="field-error" th:errors="*{reason}"></div></div>
+        </div></div>
+        <div class="card-body-x border-top text-end"><button class="btn btn-primary-x" type="submit"><i class="bi bi-send me-1"></i>Submit request</button></div>
+      </form>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-x"><div class="card-head"><h2>Your balance</h2></div>
+        <div class="balance border-bottom" th:each="b : ${balances}">
+          <div class="d-flex justify-content-between"><span class="fw-semibold" th:text="${b.leaveType.label}">t</span><span th:text="${b.availableDays} + ' available'">x</span></div>
+          <div class="bar"><span th:style="'width:' + ${b.totalDays == 0 ? 0 : (b.availableDays * 100 / b.totalDays)} + '%'"></span></div>
+          <small class="text-muted" th:text="${b.pendingDays} + ' pending · ' + ${b.usedDays} + ' used of ' + ${b.totalDays}">x</small>
+        </div>
+        <div class="balance text-muted small">Unpaid leave has no balance limit.</div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
